@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f4ee">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151c19">
+  <meta name="description" content="Üniversitenizin yönetmeliğinden akademik başvuru maddesini bulun, son günü hesaplayın ve dilekçenizi hazırlayın.">
+  <title>Akademik Dilekçe Asistanı</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="atla" href="#basvuru">Başvuruya geç</a>
+  <header class="ust">
+    <div class="cerceve ust-ic">
+      <a class="marka" href="#bas"><img src="./icon.svg" width="30" height="30" alt=""> Akademik Dilekçe</a>
+      <label class="tema">Tema
+        <select id="tema"><option value="sistem">Sistem</option><option value="acik">Açık</option><option value="koyu">Koyu</option></select>
+      </label>
+    </div>
+  </header>
+  <main class="cerceve" id="bas">
+    <div class="giris">
+      <p class="ust-etiket">ÖĞRENCİ BAŞVURULARI</p>
+      <h1>Akademik Dilekçe<br>Asistanı</h1>
+      <p>Üniversitenizin yönetmeliğinde ilgili maddeyi bulun, son başvuru gününü hesaplayın ve dilekçenizi hazırlayın.</p>
+      <nav aria-label="Başvuru adımları">
+        <a href="#basvuru">Başvuru türü</a>
+        <a href="#yonetmelik">Yönetmelik ve süre</a>
+        <a href="#dilekce">Dilekçe</a>
+        <a href="#kontrol">Claude kontrolü</a>
+      </nav>
+    </div>
+    <noscript>Aracı kullanmak için tarayıcınızda JavaScript’i etkinleştirin.</noscript>
+    <div class="adimlar">
+      <section class="panel" id="basvuru" aria-labelledby="basvuru-baslik">
+        <h2 id="basvuru-baslik"><span>01</span> Başvuru türü</h2>
+        <fieldset><legend>Hangi işlem için dilekçe hazırlıyorsunuz?</legend><div class="turler" id="turler"></div></fieldset>
+      </section>
+      <section class="panel" id="yonetmelik" aria-labelledby="yonetmelik-baslik">
+        <h2 id="yonetmelik-baslik"><span>02</span> Yönetmelik ve süre</h2>
+        <label class="alan">Üniversitenizin yönetmelik veya yönerge metni
+          <textarea id="metin" rows="7" placeholder="Yönetmeliğin ilgili bölümünü buraya yapıştırın."></textarea>
+        </label>
+        <div class="islemler"><button id="incele" class="ana">Maddeleri bul</button><button id="ornek">Kurgusal örneği yükle</button></div>
+        <p id="madde-durum" role="status"></p>
+        <fieldset id="madde-secimi" hidden><legend>Dayanak maddeyi seçin</legend><div id="maddeler"></div></fieldset>
+        <div id="sure-alani" class="sure-kutu" hidden>
+          <h3>Başvuru süresi</h3>
+          <p id="sure-durum" role="status"></p>
+          <label class="alan" id="sure-secim-alani" hidden>Yönetmelikteki süre
+            <select id="sure-sec"></select>
+          </label>
+          <blockquote id="sure-alinti" hidden></blockquote>
+          <div id="hesap-alani" hidden>
+            <label class="alan" id="baslangic-alani">Başlangıç olayının tarihi<input id="baslangic" type="date"></label>
+            <details id="tatil-alani">
+              <summary>Tatil takvimini düzenle</summary>
+              <p>2026 ve 2027’nin sabit resmî tatilleri hesaba katılır. Aşağıdaki dinî bayram tarihleri temsilîdir, doğrulayın. Kurumunuzun tatillerini ekleyebilirsiniz.</p>
+              <label class="alan">Ek tatiller (her satıra YYYY-AA-GG)
+                <textarea id="tatiller" rows="5" spellcheck="false"></textarea>
+              </label>
+              <p id="tatil-durum" role="status"></p>
+            </details>
+            <p id="sonuc" class="sonuc" role="status"></p>
+            <button id="takvim" disabled>.ics hatırlatması indir</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="dilekce" aria-labelledby="dilekce-baslik">
+        <h2 id="dilekce-baslik"><span>03</span> Dilekçe</h2>
+        <div class="taslak-duzen">
+          <form id="form" autocomplete="off">
+            <label class="alan">Muhatap<input name="birim" placeholder="… Fakültesi Dekanlığına"></label>
+            <label class="alan">Yönetmelik atfı<input name="maddeAtfi" placeholder="… Yönetmeliğinin … maddesi"></label>
+            <fieldset>
+              <legend>Öğrenci bilgileri</legend>
+              <p class="yardim">Bu alanlar yalnız bu sayfada kalır. Kimlik ve iletişim bilgileri cihazda saklanmaz ve Claude istemine eklenmez.</p>
+              <div class="ikili" id="ogrenci"></div>
+            </fieldset>
+            <fieldset><legend>Başvuru bilgileri</legend><div id="tur-alanlari"></div></fieldset>
+            <label class="alan">Gerekçe<textarea name="gerekce" rows="4" placeholder="Olayı ve ilgili tarihleri kısaca açıklayın."></textarea></label>
+            <ul id="ton" class="uyarilar" role="status" hidden></ul>
+            <div class="ikili">
+              <label class="alan">Dilekçe tarihi<input name="tarih" type="date"></label>
+              <label class="alan">Yer (isteğe bağlı)<input name="yer"></label>
+            </div>
+            <details>
+              <summary>Ek belgeleri seçin</summary>
+              <p>Bu belgeler genellikle istenir. Gereken ekleri yönetmeliğinizden doğrulayın.</p>
+              <div id="ekler"></div>
+              <label class="alan">Diğer ekler (her satıra bir belge)<textarea name="digerEkler" rows="2"></textarea></label>
+            </details>
+          </form>
+          <div class="onizleme">
+            <h3>Dilekçe önizlemesi</h3>
+            <article id="kagit" class="kagit" aria-label="Dilekçe metni"></article>
+            <p id="eksikler" role="status"></p>
+            <div class="islemler"><button class="ana" id="kopyala">Dilekçeyi kopyala</button><button id="indir">.txt indir</button><button id="yazdir">Yazdır</button></div>
+            <label class="alan" id="metin-yedek" hidden>Kopyalanabilir dilekçe
+              <textarea id="kopya-metin" rows="6" readonly></textarea>
+            </label>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="kontrol" aria-labelledby="kontrol-baslik">
+        <h2 id="kontrol-baslik"><span>04</span> Claude kontrolü</h2>
+        <p>Kendi Claude hesabınızla madde atfını, süre yorumunu, ekleri ve dilekçenin dilini inceletebilirsiniz. Açmadan önce istemdeki yönetmelik ve serbest metinlerde kişisel bilgi kalmadığını kontrol edin.</p>
+        <div class="islemler"><button id="istem" class="ana">Claude istemini önizle</button></div>
+        <div id="istem-alani" hidden>
+          <label class="alan">Claude’a gönderilecek istem<textarea id="istem-metin" rows="8" readonly></textarea></label>
+          <div class="islemler"><button id="claude-kopyala">İstemi kopyala</button><a class="dugme" id="claude-ac" target="_blank" rel="noopener noreferrer">Claude’da aç</a></div>
+          <p id="istem-durum" role="status"></p>
+        </div>
+        <label class="alan">Claude yanıtı (JSON)<textarea id="yanit" rows="5" placeholder="Claude’un yanıtını buraya yapıştırın."></textarea></label>
+        <button id="yanit-incele">Yanıtı incele</button>
+        <div id="claude-sonuc" role="status"></div>
+      </section>
+    </div>
+    <footer>
+      <p>Bu araç hukuki danışmanlık sağlamaz. Başvuru süresini, gerekli belgeleri ve teslim yolunu ilgili birimden doğrulayın.</p>
+      <div class="islemler">
+        <label class="onay"><input type="checkbox" id="sakla"> Bu cihazda sakla</label>
+        <button id="sil">Verilerimi sil</button>
+      </div>
+      <p class="yardim">Saklama seçeneği başvuru türü, tarihler, tatiller, seçili hazır ekler ve tema için geçerlidir.</p>
+    </footer>
+    <p id="durum" class="bildirim" role="status" aria-atomic="true"></p>
+  </main>
+</body>
+</html>
