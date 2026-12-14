@@ -1,4 +1,4 @@
-const CACHE = 'akademik-dilekce-v1';
+const CACHE = 'akademik-dilekce-v2';
 const DOSYALAR = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icon.svg', './icon-192.png', './icon-512.png',

@@ -185,7 +185,7 @@ test('PWA hizmet çalışanı manifesti, gerçek simgeleri ve tüm uygulama dosy
   } };
   vm.runInNewContext(await oku('sw.js').then(buf => buf.toString()), { self, Request, caches, URL });
   await new Promise((resolve, reject) => olaylar.install({ waitUntil: promise => promise.then(resolve, reject) }));
-  assert.equal(cache, 'akademik-dilekce-v1');
+  assert.equal(cache, 'akademik-dilekce-v2');
   const kitaplik = await readdir(new URL('../docs/lib/', import.meta.url));
   const beklenen = ['index.html', 'style.css', 'app.js', 'manifest.webmanifest',
     ...manifest.icons.map(ikon => ikon.src), ...kitaplik.map(dosya => `lib/${dosya}`)];
@@ -200,4 +200,11 @@ test('PWA hizmet çalışanı manifesti, gerçek simgeleri ve tüm uygulama dosy
 test('büyük harfle yazılmış üç kelimelik gerekçe ton uyarısı alır', () => {
   assert.equal(tonDenetle('NOTUM YANLIŞ GİRİLMİŞ').length, 1);
   assert.equal(tonDenetle('BİL 101 dersinin notuna itiraz ediyorum.').length, 0);
+});
+
+test('"ilan edildiği tarihten", "tebliğ edildiği günden", "girildiği tarihi izleyen" başlangıç olayı olarak tanınır', () => {
+  assert.equal(sureBul('Sonuçların ilan edildiği tarihten itibaren üç iş günü içinde itiraz edilir.').baslangicOlayi, 'ilan edildiği tarihten itibaren');
+  assert.equal(sureBul('Kararın tebliğ edildiği günden itibaren 7 gün içinde başvurulur.').baslangicOlayi, 'tebliğ edildiği günden itibaren');
+  assert.equal(sureBul('Notların sisteme girildiği tarihi izleyen iki iş günü içinde itiraz edilir.').sayi, 2);
+  assert.match(sureBul('Notların sisteme girildiği tarihi izleyen iki iş günü içinde itiraz edilir.').baslangicOlayi, /girildiği tarihi izleyen$/u);
 });

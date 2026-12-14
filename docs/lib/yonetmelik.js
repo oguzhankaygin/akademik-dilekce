@@ -68,7 +68,7 @@ export function ilgiliMaddeler(maddeler, turId, haric = []) {
 const sayilar = new Map('bir iki üç dört beş altı yedi sekiz dokuz on'.split(' ').map((s, i) => [s, i + 1]));
 const tekler = [...sayilar.keys()].slice(0, 9).join('|');
 const zaman = new RegExp(`(^|[^\\p{L}\\d])(\\d{1,4}|(?:on|yirmi)(?:[ \\t]+(?:${tekler}))?|otuz|${tekler})[ \\t]+(iş[ \\t]+günü|hafta|gün)(?![\\p{L}])(?:[ \\t]+içinde)?`, 'gu');
-const olay = /(?:ilan(?:ından|ını)|tamamlanma(?:sından|sını)|duyuru(?:sundan|sunu)|tebliğ(?:inden|ini)|sona erme(?:sinden|sini)|(?:mazeretin[ \t]+)?bitim(?:inden|ini)|(?:sağlık[ \t]+)?rapor(?:un)?[ \t]+bitim(?:inden|ini)|açıklanma(?:sından|sını)|başlangıcından)[ \t]+(?:itibaren|izleyen)/gu;
+const olay = /(?:ilan(?:ından|ını)|tamamlanma(?:sından|sını)|duyuru(?:sundan|sunu)|tebliğ(?:inden|ini)|sona erme(?:sinden|sini)|(?:mazeretin[ \t]+)?bitim(?:inden|ini)|(?:sağlık[ \t]+)?rapor(?:un)?[ \t]+bitim(?:inden|ini)|açıklanma(?:sından|sını)|başlangıcından|(?<!\p{L})(?:\p{L}{1,30}[ \t]+)?\p{L}{1,30}(?:dığı|diği|duğu|düğü|tığı|tiği|tuğu|tüğü)[ \t]+(?:tarihten|günden|tarihi))[ \t]+(?:itibaren|izleyen)/gu;
 const acikTarih = String.raw`(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4}|\d{1,2}[ \t]+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)[ \t]+\d{4})`;
 const tariheKadar = String.raw`(?:['’]y?[ae])?[ \t]+(?:tarihine[ \t]+)?kadar\b`;
 const tarihDeseni = new RegExp(String.raw`\ben geç[ \t]+${acikTarih}(?!\d)(?:${tariheKadar})?|(?<![\p{L}\d])${acikTarih}${tariheKadar}`, 'gu');
