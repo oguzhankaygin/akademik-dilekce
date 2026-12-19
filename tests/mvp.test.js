@@ -185,7 +185,7 @@ test('PWA hizmet çalışanı manifesti, gerçek simgeleri ve tüm uygulama dosy
   } };
   vm.runInNewContext(await oku('sw.js').then(buf => buf.toString()), { self, Request, caches, URL });
   await new Promise((resolve, reject) => olaylar.install({ waitUntil: promise => promise.then(resolve, reject) }));
-  assert.equal(cache, 'akademik-dilekce-v3');
+  assert.equal(cache, 'akademik-dilekce-v4');
   const kitaplik = await readdir(new URL('../docs/lib/', import.meta.url));
   const beklenen = ['index.html', 'style.css', 'app.js', 'manifest.webmanifest',
     ...manifest.icons.map(ikon => ikon.src), ...kitaplik.filter(ad => ad !== 'vendor').map(dosya => `lib/${dosya}`)];
