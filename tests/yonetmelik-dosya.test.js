@@ -130,3 +130,20 @@ test('PDF satır sonları süre tespitini bozmaz', () => {
 test('büyük harfli madde eki tireyle birleştirilmez', () => {
   assert.equal(pdfSayfalariBirlestir(['MADDE 12/A-\nbaşvuru süresi beş gündür.']), 'MADDE 12/A-\nbaşvuru süresi beş gündür.');
 });
+
+test('kenardaki yıl ve negatif değer korunur, sıralı sayfa numarası atılır', () => {
+  const tek = pdfSayfalariBirlestir(['Bulgular\n2024\nkatılımcı sayısı arttı.\nOrtalama değişim\nşöyledir.\n-12']);
+  assert.match(tek, /2024/);
+  assert.match(tek, /-12/);
+  const sayfalar = [1, 2, 3].map(no => `Gövde ${no} birinci satır.\nKontrol grubu\nikinci cümle burada.\nüçüncü cümle burada.\ndördüncü cümle burada.\nbeşinci cümle.\n${no + 4}`);
+  const metin = pdfSayfalariBirlestir(sayfalar);
+  assert.equal(metin.match(/Kontrol grubu/g)?.length, 3);
+  assert.doesNotMatch(metin, /(^|\n)[567](\n|$)/);
+});
+
+test("iki sayfalık belgede sayfa numarasının yanındaki tekrar eden dergi satırı atılır", () => {
+  const sayfa = no => `Gövde ${no} birinci.\nikinci satır.\nüçüncü satır.\ndördüncü satır.\nEğitim Dergisi, 2025\n${no}`;
+  const metin = pdfSayfalariBirlestir([sayfa(1), sayfa(2)]);
+  assert.doesNotMatch(metin, /Eğitim Dergisi/);
+  assert.match(metin, /Gövde 2 birinci/);
+});

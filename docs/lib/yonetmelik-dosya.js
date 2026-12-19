@@ -159,16 +159,50 @@ export function pdfSayfalariBirlestir(sayfalar) {
   const KENAR = 2;
   const uygun = sayfa => sayfa.length >= 6;
   const aday = satir => satir.length <= 80 && !/^madde\s+\d/iu.test(satir);
+  const uygunSayisi = satirlar.filter(uygun).length;
+  // Tekrar eşiği uygun sayfaların yarısı (en az 3); ikinci satır yalnızca dıştaki satır da atıldıysa atılır.
+  const kenar = KENAR;
+  const esik = Math.max(3, Math.ceil(uygunSayisi / 2));
+  const kenardaMi = (sayfa, i) => i < kenar || i >= sayfa.length - kenar;
   const ust = new Map(), alt = new Map();
   const say = (harita, liste) => { for (const satir of new Set(liste.filter(aday))) harita.set(satir, (harita.get(satir) ?? 0) + 1); };
   for (const sayfa of satirlar.filter(uygun)) {
-    say(ust, sayfa.slice(0, KENAR));
-    say(alt, sayfa.slice(-KENAR));
+    say(ust, sayfa.slice(0, kenar));
+    say(alt, sayfa.slice(-kenar));
   }
-  const temiz = satirlar.flatMap(sayfa => uygun(sayfa) ? sayfa.filter((satir, i) => {
-    const bolge = i < KENAR ? ust : i >= sayfa.length - KENAR ? alt : null;
-    return !bolge || (!SAYFA_NO.test(satir) && (bolge.get(satir) ?? 0) < 3);
-  }) : sayfa);
+  // Salt sayı satırı ancak sayfa sırasıyla tutarlıysa (numara = sayfa sırası + sabit fark, en az 2 sayfada)
+  // sayfa numarasıdır; yıl, örneklem veya "-12" gibi değerler korunur.
+  const sayiDegeri = satir => {
+    const es = /^([-–]\s*)?(\d{1,4})(\s*[-–])?$/u.exec(satir);
+    return !es || (es[1] && !es[3]) ? null : Number(es[2]);
+  };
+  const farklar = new Map();
+  satirlar.forEach((sayfa, s) => {
+    if (!uygun(sayfa)) return;
+    const goruldu = new Set();
+    sayfa.forEach((satir, i) => {
+      const n = kenardaMi(sayfa, i) ? sayiDegeri(satir) : null;
+      if (n === null || goruldu.has(n - s)) return;
+      goruldu.add(n - s);
+      farklar.set(n - s, (farklar.get(n - s) ?? 0) + 1);
+    });
+  });
+  const sayfaNoMu = (satir, s) => {
+    const n = sayiDegeri(satir);
+    if (n !== null) return (farklar.get(n - s) ?? 0) >= Math.max(2, Math.ceil(uygunSayisi / 2));
+    return /[\p{L}\/]/u.test(satir) && SAYFA_NO.test(satir);
+  };
+  const temiz = satirlar.flatMap((sayfa, s) => {
+    if (!uygun(sayfa)) return sayfa;
+    const atilir = (i, bolge, sinir = esik) => sayfaNoMu(sayfa[i], s) || (bolge.get(sayfa[i]) ?? 0) >= sinir;
+    // Dış satır doğrulanmış sayfa numarasıysa iç satırın tekrarı daha az sayfada yeterlidir (kısa belgeler).
+    const icSinir = i => sayfaNoMu(sayfa[i], s) ? Math.max(2, Math.ceil(uygunSayisi / 2)) : esik;
+    const son = sayfa.length - 1;
+    const at = new Set();
+    if (atilir(0, ust)) { at.add(0); if (atilir(1, ust, icSinir(0))) at.add(1); }
+    if (atilir(son, alt)) { at.add(son); if (atilir(son - 1, alt, icSinir(son))) at.add(son - 1); }
+    return sayfa.filter((_, i) => !at.has(i));
+  });
   return satirlariBirlestir(temiz).join('\n');
 }
 
