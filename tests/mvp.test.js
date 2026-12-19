@@ -185,10 +185,10 @@ test('PWA hizmet çalışanı manifesti, gerçek simgeleri ve tüm uygulama dosy
   } };
   vm.runInNewContext(await oku('sw.js').then(buf => buf.toString()), { self, Request, caches, URL });
   await new Promise((resolve, reject) => olaylar.install({ waitUntil: promise => promise.then(resolve, reject) }));
-  assert.equal(cache, 'akademik-dilekce-v2');
+  assert.equal(cache, 'akademik-dilekce-v3');
   const kitaplik = await readdir(new URL('../docs/lib/', import.meta.url));
   const beklenen = ['index.html', 'style.css', 'app.js', 'manifest.webmanifest',
-    ...manifest.icons.map(ikon => ikon.src), ...kitaplik.map(dosya => `lib/${dosya}`)];
+    ...manifest.icons.map(ikon => ikon.src), ...kitaplik.filter(ad => ad !== 'vendor').map(dosya => `lib/${dosya}`)];
   assert.deepEqual([...dosyalar.filter(yol => yol !== './').map(yol => yol.slice(2))].sort(), beklenen.sort());
   for (const yol of beklenen) assert.ok((await oku(yol)).length);
   for (const ikon of manifest.icons.filter(ikon => ikon.type === 'image/png')) {
@@ -207,4 +207,25 @@ test('"ilan edildiği tarihten", "tebliğ edildiği günden", "girildiği tarihi
   assert.equal(sureBul('Kararın tebliğ edildiği günden itibaren 7 gün içinde başvurulur.').baslangicOlayi, 'tebliğ edildiği günden itibaren');
   assert.equal(sureBul('Notların sisteme girildiği tarihi izleyen iki iş günü içinde itiraz edilir.').sayi, 2);
   assert.match(sureBul('Notların sisteme girildiği tarihi izleyen iki iş günü içinde itiraz edilir.').baslangicOlayi, /girildiği tarihi izleyen$/u);
+});
+
+test('PDF modülleri ilk istekte alınır, ikinci istekte önbellekten döner', async () => {
+  const kayitlar = new Map();
+  const olaylar = {};
+  const self = { location: { href: 'https://example.invalid/akademik/sw.js' },
+    addEventListener: (ad, isleyici) => { olaylar[ad] = isleyici; } };
+  const caches = { async open() {
+    return { match: istek => kayitlar.get(istek.url), async put(istek, yanit) { kayitlar.set(istek.url, yanit); } };
+  } };
+  let istekler = 0;
+  const fetch = async () => { istekler++; return new Response('modül'); };
+  vm.runInNewContext(await readFile(new URL('../docs/sw.js', import.meta.url), 'utf8'), { self, caches, URL, fetch });
+  for (const ad of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
+    const request = new Request(new URL('lib/vendor/' + ad, self.location.href));
+    for (let i = 0; i < 2; i++) {
+      const yanit = await new Promise(resolve => olaylar.fetch({ request, respondWith: resolve }));
+      assert.equal(await yanit.text(), 'modül');
+    }
+  }
+  assert.equal(istekler, 2);
 });

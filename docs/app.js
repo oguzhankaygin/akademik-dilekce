@@ -1,3 +1,4 @@
+import { yonetmelikDosyasiOku } from './lib/yonetmelik-dosya.js';
 import { turler, turBul } from './lib/turler.js';
 import { maddeleriAyir, ilgiliMaddeler, sureleriBul } from './lib/yonetmelik.js';
 import { bugun, tarihYaz, kalanGun, sonTarih, temsiliTatiller, gecerliTarih, ics } from './lib/tarih.js';
@@ -341,6 +342,37 @@ bul('maddeler').addEventListener('change', ({ target }) => {
   seciliMadde = adaylar.find(madde => madde.index === Number(target.value));
   maddeSecildi();
 });
+let okumaSirasi = 0;
+const dosyaDurum = bul('dosya-durum');
+form.addEventListener('reset', () => {
+  okumaSirasi++;
+  dosyaDurum.textContent = '';
+});
+
+bul('yonetmelik-dosya').addEventListener('change', async olay => {
+  const dosya = olay.target.files?.[0];
+  if (!dosya) return;
+  olay.target.value = '';
+  const sira = ++okumaSirasi;
+  dosyaDurum.textContent = 'Yönetmelik okunuyor…';
+  try {
+    const { metin, atlananSayfa, kisaltildi } = await yonetmelikDosyasiOku(dosya);
+    if (sira !== okumaSirasi) return;
+    const alan = bul('metin');
+    if (alan.value.trim() && !window.confirm('Mevcut yönetmelik metni dosyadaki metinle değiştirilsin mi?')) {
+      dosyaDurum.textContent = 'Mevcut metin korundu.';
+      return;
+    }
+    alan.value = metin;
+    metinYenilendi();
+    dosyaDurum.textContent = 'Yönetmelik aktarıldı. Önerileri görmek için “Maddeleri bul” düğmesine basın.'
+      + (atlananSayfa ? ` Son ${atlananSayfa} sayfa atlandı.` : '')
+      + (kisaltildi ? ' Metin 200.000 karaktere kısaltıldı.' : '');
+  } catch (hata) {
+    if (sira === okumaSirasi) dosyaDurum.textContent = hata.message;
+  }
+});
+
 bul('metin').addEventListener('input', metinYenilendi);
 bul('incele').addEventListener('click', incele);
 bul('sure-sec').addEventListener('change', sureSecildi);

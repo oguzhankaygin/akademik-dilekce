@@ -6,12 +6,16 @@
 
 ## Kullanım
 
-1. Başvuru türünü seçin ve üniversitenizin güncel yönetmelik metnini yapıştırın. Akışı denemek için kurgusal örneği yükleyebilirsiniz.
+1. Başvuru türünü seçin ve üniversitenizin güncel yönetmelik metnini PDF, Word (.docx) veya .txt dosyasından açın ya da yapıştırın. Akışı denemek için kurgusal örneği yükleyebilirsiniz.
 2. Önerilen maddeyi doğrulayın. İlgisiz öneriyi eleyebilir, diğer önerileri seçebilirsiniz. Başlangıç olayının tarihini ve tatil listesini girerek son günü hesaplayın. İsterseniz bir gün öncesinden alarm içeren takvim dosyasını indirin.
 3. Muhatabı, yönetmelik atfını ve başvuru bilgilerini tamamlayın. Dilekçeye ekleyeceğiniz belgeleri işaretleyin. Önizlemeyi kopyalayabilir, düz metin olarak indirebilir veya A4 yazdırabilirsiniz.
 4. İsterseniz Claude istemini önizleyin, serbest metinlerde kişisel bilgi kalmadığını kontrol edin ve kendi hesabınızla Claude’da açın. Uzun istemleri yeni sohbete kopyalayın. JSON yanıtını araca yapıştırarak alıntıların seçili kaynaklarda geçtiğini kontrol edebilirsiniz.
 
 ## Veri ve çevrimdışı kullanım
+
+Dosya cihazınızda okunur ve hiçbir yere gönderilmez. En fazla 15 MB boyutundaki dosyalardan ilk 200.000 karakter aktarılır. PDF’lerde ilk 60 sayfa okunur. Taranmış görüntülerden metin çıkarılmaz. PDF okuyucu ilk kullanımda internet bağlantısı gerektirir ve ardından önbelleğe alınır.
+
+PDF.js, Apache-2.0 lisansıyla dağıtılır. [Lisans metni](docs/lib/vendor/pdfjs-LICENSE).
 
 Varsayılan olarak bilgiler sayfanın belleğinde tutulur. **Bu cihazda sakla** seçeneği yalnızca başvuru türünü, tarihleri, tatil listesini, hazır ek seçimlerini ve temayı localStorage’a yazar. Yönetmelik, kimlik alanları, dilekçe metni ve Claude yanıtı bellekte kalır. **Verilerimi sil** hem açık formu hem saklanan seçimleri temizler. Claude istemi kimlik ve iletişim alanları çıkarılarak yeniden oluşturulur. Kullanıcı tarafından açılan Claude bağlantısı harici hizmete gider.
 
